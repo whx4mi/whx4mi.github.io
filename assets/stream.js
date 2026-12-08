@@ -209,6 +209,12 @@
     deferred.clear();
   };
   document.addEventListener('portfolio:boot-complete', flushDeferred);
+  if (boot) {
+    const bootObserver = new MutationObserver(() => {
+      if (boot.hidden) { flushDeferred(); bootObserver.disconnect(); }
+    });
+    bootObserver.observe(boot, { attributes: true, attributeFilter: ['hidden'] });
+  }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) completeActive(); else flushDeferred();
   });
