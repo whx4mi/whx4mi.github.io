@@ -1,611 +1,475 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>whx4mi — Red Team & Pentest</title>
-<meta name="description" content="Pesquisador de segurança ofensiva. Pentest, análise de vulnerabilidades, desenvolvimento de ferramentas. Cascavel, PR.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#090c14;--surface:#0d1120;--s2:#111829;--border:#1a2540;--b2:#1e2d4a;
-  --red:#ff4757;--green:#00ff88;--blue:#4da6ff;--amber:#ffb347;--purple:#a855f7;--cyan:#00d4ff;
-  --text:#e2e8f0;--muted:#4a5568;--m2:#8899a6;
-}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,71,87,0.005) 2px,rgba(255,71,87,0.005) 4px);pointer-events:none;z-index:0}
-body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,71,87,0.01) 1px,transparent 1px),linear-gradient(90deg,rgba(255,71,87,0.01) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:0}
-
-/* BOOT */
-#boot{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;padding:10vw;font-family:'JetBrains Mono',monospace;cursor:pointer}
-#btxt{max-width:660px;width:100%}
-.bl{font-size:clamp(11px,1.6vw,13px);line-height:2.2;opacity:0;white-space:pre-wrap}
-.bl.v{opacity:1}
-.g{color:var(--green)}.r{color:var(--red)}.b{color:var(--blue)}.m{color:var(--m2)}.a{color:var(--amber)}
-.bcur{display:inline-block;width:8px;height:14px;background:var(--red);margin-left:2px;vertical-align:-2px;animation:blink .8s step-end infinite}
-#skip{position:absolute;bottom:32px;right:32px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);animation:fadein 1.5s ease 1s forwards;opacity:0}
-@keyframes fadein{to{opacity:1}}
-#boot.out{animation:fadeOut .5s ease forwards}
-@keyframes fadeOut{to{opacity:0;pointer-events:none}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-
-#main{opacity:0;position:relative;z-index:1;transition:opacity .6s ease}
-#main.in{opacity:1}
-
-/* NAV */
-nav{position:sticky;top:0;z-index:100;background:rgba(9,12,20,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 32px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--red);font-weight:700}
-.logo span{color:var(--muted);font-weight:400}
-.nav-a{display:flex;gap:28px}
-.nav-a a{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-decoration:none;letter-spacing:.5px;transition:color .2s}
-.nav-a a:hover{color:var(--red)}
-
-.wrap{max-width:960px;margin:0 auto;padding:48px 32px 100px;position:relative;z-index:1}
-
-/* HERO */
-.tbar{background:var(--surface);border:1px solid var(--border);border-radius:10px 10px 0 0;padding:10px 16px;display:flex;align-items:center;gap:8px}
-.dot{width:11px;height:11px;border-radius:50%}
-.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
-.ttl{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:11px;margin:0 auto}
-.hero{background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;padding:36px 36px 32px;margin-bottom:36px;position:relative;overflow:hidden}
-.hero::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--red) 0%,transparent 100%)}
-.pline{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:20px;display:flex;gap:8px}
-.pline .g{color:var(--green)}.pline .r{color:var(--red)}.pline .b{color:var(--blue)}
-.hname{font-family:'JetBrains Mono',monospace;font-size:clamp(28px,5vw,44px);font-weight:700;color:var(--text);line-height:1.1;margin-bottom:10px}
-.hname em{color:var(--red);font-style:normal}
-.hrole{font-family:'JetBrains Mono',monospace;color:var(--red);font-size:14px;font-weight:600;margin-bottom:16px;letter-spacing:.3px}
-.hbio{font-size:13px;color:var(--m2);line-height:1.75;margin-bottom:26px;max-width:620px}
-.hbio strong{color:var(--text);font-weight:500}
-.htags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px}
-.htag{font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 12px;border-radius:4px}
-.ht-r{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.25);color:var(--red)}
-.ht-m{background:rgba(255,255,255,.04);border:1px solid var(--b2);color:var(--m2)}
-.ht-p{background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);color:var(--purple)}
-.hcontacts{display:flex;flex-wrap:wrap;gap:18px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--m2)}
-.hcontacts em{color:var(--red);font-style:normal;margin-right:5px}
-.hcontacts a{color:var(--m2);text-decoration:none;transition:color .2s}
-.hcontacts a:hover{color:var(--red)}
-
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:52px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 16px;position:relative;overflow:hidden}
-.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.st-r::before{background:var(--red)}.st-g::before{background:var(--green)}.st-a::before{background:var(--amber)}.st-b::before{background:var(--blue)}
-.stat-n{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;margin-bottom:4px}
-.st-r .stat-n{color:var(--red)}.st-g .stat-n{color:var(--green)}.st-a .stat-n{color:var(--amber)}.st-b .stat-n{color:var(--blue)}
-.stat-l{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);line-height:1.5}
-.stat-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:3px;font-style:italic}
-
-/* SECTION */
-.sec{display:flex;align-items:center;gap:12px;margin:52px 0 20px}
-.sline{flex:1;height:1px;background:var(--border)}
-.slbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2.5px;color:var(--red);text-transform:uppercase;white-space:nowrap}
-.snum{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:11px}
-
-/* SKILLS — tag system */
-.off-block{background:var(--surface);border:1px solid rgba(255,71,87,.2);border-radius:10px;padding:24px;margin-bottom:14px}
-.off-header{margin-bottom:20px}
-.off-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:4px}
-.off-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);font-style:italic}
-.skill-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-.skill-cat{}
-.cat-title{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
-.skill-pills{display:flex;flex-wrap:wrap;gap:5px}
-.spill{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(255,71,87,.07);border:1px solid rgba(255,71,87,.15);color:var(--m2);padding:3px 9px;border-radius:3px}
-
-.ctx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.ctx-block{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
-.ctx-title{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
-.cb-g .ctx-title{color:var(--green)}.cb-b .ctx-title{color:var(--blue)}.cb-p .ctx-title{color:var(--purple)}
-.ctx-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-bottom:10px;font-style:italic}
-.ctx-pills{display:flex;flex-wrap:wrap;gap:5px}
-.cpill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:3px;background:var(--s2);border:1px solid var(--b2);color:var(--m2)}
-.ctx-note{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:8px;border-top:1px solid var(--border);padding-top:8px;font-style:italic;line-height:1.5}
-
-/* TOOLKIT */
-.toolkit{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px}
-.tk-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--m2);margin-bottom:12px}
-.tk-grid{display:flex;flex-wrap:wrap;gap:6px}
-.tktag{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--s2);border:1px solid var(--b2);color:var(--m2);padding:4px 10px;border-radius:4px;transition:border-color .2s}
-.tktag:hover{border-color:var(--red);color:var(--text)}
-
-/* PROJECTS */
-.notice{background:rgba(255,71,87,.04);border:1px solid rgba(255,71,87,.1);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);line-height:1.7}
-.notice em{color:var(--red);font-style:normal}
-.pjgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.pj{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden;transition:all .2s}
-.pj:hover{transform:translateY(-2px)}
-.pj.feat{border-color:rgba(255,71,87,.2)}
-.pj.feat:hover{border-color:rgba(255,71,87,.45)}
-.pj.secondary{border-color:var(--border)}
-.pj.secondary:hover{border-color:var(--b2)}
-.pj::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.c-r::before{background:var(--red)}.c-g::before{background:var(--green)}.c-b::before{background:var(--blue)}.c-p::before{background:var(--purple)}
-.pjh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
-.pji{font-size:20px}
-.pjbadges{display:flex;gap:4px;flex-wrap:wrap}
-.pb{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 7px;border-radius:3px}
-.pb-done{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2)}
-.pb-wip{background:rgba(255,107,53,.1);color:#ff6b35;border:1px solid rgba(255,107,53,.2)}
-.pb-prv{background:rgba(77,166,255,.1);color:var(--blue);border:1px solid rgba(77,166,255,.15)}
-.pb-lab{background:rgba(255,71,87,.1);color:var(--red);border:1px solid rgba(255,71,87,.2)}
-.pb-ai{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid rgba(168,85,247,.2)}
-.pjname{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;margin-bottom:4px}
-.c-r .pjname{color:var(--red)}.c-g .pjname{color:var(--green)}.c-b .pjname{color:var(--blue)}.c-p .pjname{color:var(--purple)}
-.pjrole{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:10px}
-.pjdesc{font-size:12px;color:var(--m2);line-height:1.7;margin-bottom:12px}
-.pjdesc strong{color:var(--text);font-weight:500}
-.pjtags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
-.pjtag{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 7px;border-radius:3px;background:var(--s2);border:1px solid var(--b2);color:var(--m2)}
-.pjf{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.mb{padding:2px 6px;border-radius:2px;font-size:9px;font-family:'JetBrains Mono',monospace}
-.c-r .mb{background:rgba(255,71,87,.1);color:var(--red)}.c-g .mb{background:rgba(0,255,136,.1);color:var(--green)}.c-b .mb{background:rgba(77,166,255,.1);color:var(--blue)}.c-p .mb{background:rgba(168,85,247,.1);color:var(--purple)}
-.wipbar{margin-top:10px;border-top:1px solid var(--border);padding-top:10px}
-.wl{font-family:'JetBrains Mono',monospace;font-size:9px;color:#ff6b35;margin-bottom:5px}
-.pj[onclick]::after{content:'→ ver projeto';position:absolute;bottom:12px;right:14px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);opacity:0;transition:opacity .2s}
-.pj[onclick]:hover::after{opacity:1}
-.wt{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
-.wf{height:100%;background:#ff6b35;border-radius:2px}
-
-/* AI BLOCK */
-.aiblock{background:var(--surface);border:1px solid rgba(168,85,247,.2);border-radius:10px;padding:22px 24px}
-.aih{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.ait{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--purple)}
-.ais{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:3px}
-.aid{font-size:12px;color:var(--m2);line-height:1.75;margin-bottom:16px}
-.aid strong{color:var(--text);font-weight:500}
-.aipills{display:flex;flex-wrap:wrap;gap:7px}
-.aip{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.18);color:var(--purple);padding:4px 11px;border-radius:4px}
-
-/* EXP */
-.expitem{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:8px;position:relative;padding-left:24px}
-.expitem::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:4px 0 0 4px}
-.ei-c::before{background:var(--red)}.ei-p::before{background:var(--b2)}
-.er{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
-.ec{font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:2px}
-.ei-c .ec{color:var(--red)}.ei-p .ec{color:var(--muted)}
-.ep{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:8px}
-.ebul{list-style:none;padding:0}
-.ebul li{font-size:11px;color:var(--m2);padding:3px 0 3px 14px;position:relative;line-height:1.6}
-.ebul li::before{content:'▸';position:absolute;left:0;color:var(--red);font-size:9px;top:5px}
-.ebul li em{color:var(--m2);font-style:normal;font-size:10px;opacity:.7}
-
-/* CERTS */
-.certs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.cert{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;gap:10px;align-items:center}
-.ci2{font-size:18px;flex-shrink:0}
-.cn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--text);line-height:1.3}
-.cis{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:3px}
-
-/* FOOTER */
-.footer{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:52px}
-.fcmd{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
-.fcmd em{color:var(--red);font-style:normal}
-.fcur{display:inline-block;width:7px;height:13px;background:var(--red);margin-left:2px;vertical-align:-2px;animation:blink 1s step-end infinite}
-.flinks{display:flex;gap:16px}
-.flink{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue);text-decoration:none}
-.flink:hover{color:var(--cyan)}
-
-@media(max-width:640px){
-  .wrap{padding:28px 16px 80px}
-  nav,#boot{padding:10px 16px}
-  .hero{padding:20px}
-  .nav-a{gap:14px}
-}
-</style>
-</head>
-<body>
-
-<div id="boot" onclick="skipBoot()">
-  <div id="btxt">
-    <div class="bl" id="l0"><span class="r">root</span><span class="m">@kali</span><span class="g">:~#</span> nmap -sV --script vuln target.host</div>
-    <div class="bl" id="l1"><span class="m">Starting Nmap 7.94 SVN ( https://nmap.org )</span></div>
-    <div class="bl" id="l2"><span class="g">[+]</span> Host is up. Scanning 1000 ports...</div>
-    <div class="bl" id="l3"><span class="g">[+]</span> Open: 22/ssh  80/http  443/https  8080/http-proxy</div>
-    <div class="bl" id="l4"></div>
-    <div class="bl" id="l5"><span class="r">root</span><span class="m">@kali</span><span class="g">:~#</span> cat operator.txt</div>
-    <div class="bl" id="l6"><span class="g">name  :</span> André Luiz Scherer <span class="m">// whx4mi</span></div>
-    <div class="bl" id="l7"><span class="g">focus :</span> <span class="r">Pentest · Vuln Analysis · Red Team Research</span></div>
-    <div class="bl" id="l8"><span class="g">open  :</span> <span class="a">vagas em segurança ofensiva</span></div>
-    <div class="bl" id="l9"></div>
-    <div class="bl" id="l10"><span class="r">root</span><span class="m">@kali</span><span class="g">:~#</span> ./portfolio.sh<span class="bcur"></span></div>
-  </div>
-  <div id="skip">[ clique para pular ]</div>
-</div>
-
-<div id="main">
-<nav>
-  <span class="logo">whx4mi<span> // red team</span></span>
-  <div class="nav-a">
-    <a href="#skills">skills</a>
-    <a href="#ai">IA</a>
-    <a href="#projects">projetos</a>
-    <a href="#exp">experiência</a>
-    <a href="#certs">certs</a>
-    <a href="mailto:andrescherer0@gmail.com">contato</a>
-  </div>
-</nav>
-
-<div class="wrap">
-
-<div class="tbar">
-  <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
-  <span class="ttl">root@kali:~# cat profile.txt</span>
-</div>
-<div class="hero">
-  <div class="pline">
-    <span class="g">❯</span>
-    <span class="b">~/profile</span>
-    <span class="m">// Cascavel, PR · Brasil</span>
-  </div>
-  <div class="hname">André Luiz <em>Scherer</em></div>
-  <div class="hrole">Pentester · Vulnerability Analyst · Red Team Researcher</div>
-  <div class="hbio">
-    Pesquisador de segurança ofensiva com <strong>background real em infraestrutura</strong> — e 3 anos de experiência. Desenvolvo ferramentas próprias em Python, conduzo análise de vulnerabilidades via OWASP e mapeio TTPs ao MITRE ATT&amp;CK. Iniciando carreira em segurança ofensiva, com <strong>Top 3% global no TryHackMe</strong> e portfólio de ferramentas construídas do zero.
-  </div>
-  <div class="htags">
-    <span class="htag ht-r">🔴 Red Team</span>
-    <span class="htag ht-r">🌐 Pentest Web</span>
-    <span class="htag ht-r">🦠 Malware Research</span>
-    <span class="htag ht-r">📡 OSINT</span>
-    <span class="htag ht-m">⚙️ Infra (contexto real)</span>
-    <span class="htag ht-m">🔵 Blue Team (contexto defesa)</span>
-    <span class="htag ht-p">🤖 AI Workflows</span>
-  </div>
-  <div class="hcontacts">
-    <span><em>📧</em><a href="mailto:andrescherer0@gmail.com">andrescherer0@gmail.com</a></span>
-    <span><em>📱</em>(45) 99835-5905</span>
-    <span><em>🔗</em><a href="https://linkedin.com/in/scherer0" target="_blank">linkedin.com/in/scherer0</a></span>
-    <span><em>🏅</em><a href="https://credly.com/users/andre.scherer" target="_blank">credly.com/users/andre.scherer</a></span>
-  </div>
-</div>
-
-<div class="stats">
-  <div class="stat st-r">
-    <div class="stat-n">Top 3%</div>
-    <div class="stat-l">TryHackMe Global</div>
-    <div class="stat-sub">Jr. Penetration Tester Path · Jr. Security Analyst Path</div>
-  </div>
-  <div class="stat st-g">
-    <div class="stat-n">4</div>
-    <div class="stat-l">Ferramentas ofensivas criadas</div>
-    <div class="stat-sub">C2, OSINT, Recon orchestrator, AI Agent</div>
-  </div>
-  <div class="stat st-a">
-    <div class="stat-n">3+</div>
-    <div class="stat-l">Anos em TI corporativo</div>
-    <div class="stat-sub">contexto real de ambientes de produção</div>
-  </div>
-  <div class="stat st-b">
-    <div class="stat-n">CEH</div>
-    <div class="stat-l">Certified Ethical Hacker</div>
-    <div class="stat-sub">Cisco · 2024 + arcX Threat Intel</div>
-  </div>
-</div>
-
-<!-- SKILLS -->
-<div id="skills" class="sec">
-  <span class="snum">01</span>
-  <span class="slbl">// Segurança ofensiva</span>
-  <div class="sline"></div>
-</div>
-
-<div class="off-block">
-  <div class="off-header">
-    <div class="off-title">Área de especialização</div>
-    <div class="off-sub">prática via labs controlados, CTFs e projetos próprios</div>
-  </div>
-  <div class="skill-cats">
-    <div class="skill-cat">
-      <div class="cat-title">Web &amp; App Pentest</div>
-      <div class="skill-pills">
-        <span class="spill">OWASP Top 10</span>
-        <span class="spill">SQLi</span>
-        <span class="spill">XSS</span>
-        <span class="spill">CSRF</span>
-        <span class="spill">Auth Bypass</span>
-        <span class="spill">LFI / RFI</span>
-        <span class="spill">IDOR</span>
-        <span class="spill">BurpSuite</span>
-        <span class="spill">OWASP ZAP</span>
-      </div>
-    </div>
-    <div class="skill-cat">
-      <div class="cat-title">Recon &amp; Enumeração</div>
-      <div class="skill-pills">
-        <span class="spill">Nmap</span>
-        <span class="spill">Gobuster</span>
-        <span class="spill">theHarvester</span>
-        <span class="spill">Shodan</span>
-        <span class="spill">Google Dorks</span>
-        <span class="spill">Enum4linux</span>
-        <span class="spill">Nikto</span>
-        <span class="spill">WhatWeb</span>
-      </div>
-    </div>
-    <div class="skill-cat">
-      <div class="cat-title">Post-Exploitation</div>
-      <div class="skill-pills">
-        <span class="spill">LinPEAS / WinPEAS</span>
-        <span class="spill">Privesc Linux</span>
-        <span class="spill">Privesc Windows</span>
-        <span class="spill">Metasploit</span>
-        <span class="spill">Netcat</span>
-        <span class="spill">Movimentação lateral</span>
-      </div>
-    </div>
-    <div class="skill-cat">
-      <div class="cat-title">Research &amp; OSINT</div>
-      <div class="skill-pills">
-        <span class="spill">MITRE ATT&amp;CK</span>
-        <span class="spill">C2 Development</span>
-        <span class="spill">Malware Analysis</span>
-        <span class="spill">Sigma Rules</span>
-        <span class="spill">HIBP API</span>
-        <span class="spill">WHOIS / ASN</span>
-        <span class="spill">Python Tools</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-align:center;padding:10px 0 14px;font-style:italic">+ contexto de suporte das áreas abaixo</div>
-
-<div class="ctx-grid">
-  <div class="ctx-block cb-g">
-    <div class="ctx-title">Infra &amp; Redes</div>
-    <div class="ctx-sub">// contexto real dos sistemas que ataco</div>
-    <div class="ctx-pills">
-      <span class="cpill">Linux / Windows Server</span>
-      <span class="cpill">Active Directory</span>
-      <span class="cpill">TCP/IP / DNS</span>
-      <span class="cpill">Wireshark</span>
-      <span class="cpill">Tcpdump</span>
-      <span class="cpill">Acronis DR</span>
-    </div>
-    <div class="ctx-note">3+ anos de experiência profissional real em ambientes corporativos</div>
-  </div>
-  <div class="ctx-block cb-b">
-    <div class="ctx-title">Blue Team</div>
-    <div class="ctx-sub">// entendo as defesas que preciso contornar</div>
-    <div class="ctx-pills">
-      <span class="cpill">EDR/XDR</span>
-      <span class="cpill">Wazuh</span>
-      <span class="cpill">Sigma Rules</span>
-      <span class="cpill">Zeek</span>
-      <span class="cpill">Sysmon</span>
-      <span class="cpill">Log Analysis</span>
-    </div>
-    <div class="ctx-note">derivei regras Sigma a partir do GeminiRAT — perspectiva red-to-blue</div>
-  </div>
-  <div class="ctx-block cb-p">
-    <div class="ctx-title">Dev &amp; IA</div>
-    <div class="ctx-sub">// construo minhas próprias ferramentas</div>
-    <div class="ctx-pills">
-      <span class="cpill">Python</span>
-      <span class="cpill">Flask / SocketIO</span>
-      <span class="cpill">HTML / CSS / JS</span>
-      <span class="cpill">LLM APIs</span>
-      <span class="cpill">MCP Protocol</span>
-      <span class="cpill">AI Agents</span>
-    </div>
-    <div class="ctx-note">uso IA como amplificador de análise e desenvolvimento — não como substituto</div>
-  </div>
-</div>
-
-<!-- TOOLKIT -->
-<div style="margin-top:14px">
-  <div class="toolkit">
-    <div class="tk-title">Toolkit diário</div>
-    <div class="tk-grid">
-      <span class="tktag">Kali Linux</span>
-      <span class="tktag">BurpSuite</span>
-      <span class="tktag">Metasploit</span>
-      <span class="tktag">Nmap</span>
-      <span class="tktag">Wireshark</span>
-      <span class="tktag">Gobuster</span>
-      <span class="tktag">SQLMap</span>
-      <span class="tktag">Nikto</span>
-      <span class="tktag">Netcat</span>
-      <span class="tktag">LinPEAS</span>
-      <span class="tktag">WinPEAS</span>
-      <span class="tktag">theHarvester</span>
-      <span class="tktag">Shodan</span>
-      <span class="tktag">Zeek</span>
-      <span class="tktag">Sysmon</span>
-      <span class="tktag">Python 3</span>
-      <span class="tktag">VS Code</span>
-      <span class="tktag">VirtualBox</span>
-    </div>
-  </div>
-</div>
-
-<!-- AI -->
-<div id="ai" class="sec" style="margin-top:40px">
-  <span class="snum">02</span>
-  <span class="slbl">// IA no fluxo de trabalho</span>
-  <div class="sline"></div>
-</div>
-
-<div class="aiblock">
-  <div class="aih">
-    <span style="font-size:22px">🧠</span>
-    <div>
-      <div class="ait">AI-Augmented Security Workflow</div>
-      <div class="ais">// amplificação, não substituição — uso diário em pesquisa e análise</div>
-    </div>
-  </div>
-  <div class="aid">
-    Acompanho a evolução dos modelos de linguagem e os integro ativamente na rotina de segurança: pesquisa técnica acelerada, análise de outputs de ferramentas, geração de relatórios e apoio no desenvolvimento de tools. Tenho familiaridade com LLM APIs, prompt engineering e construção de agentes — incluindo um <strong>agente de pentest autônomo com MCP</strong> que executa ferramentas ofensivas via ReAct loop. IA como multiplicador de capacidade, não como atalho.
-  </div>
-  <div class="aipills">
-    <span class="aip">Claude (Anthropic)</span>
-    <span class="aip">ChatGPT / GPT-4o</span>
-    <span class="aip">Gemini</span>
-    <span class="aip">Ollama (local)</span>
-    <span class="aip">Prompt Engineering</span>
-    <span class="aip">LLM APIs</span>
-    <span class="aip">AI Agents</span>
-    <span class="aip">MCP Protocol</span>
-  </div>
-</div>
-
-<!-- PROJECTS -->
-<div id="projects" class="sec">
-  <span class="snum">03</span>
-  <span class="slbl">// Projetos &amp; Pesquisa</span>
-  <div class="sline"></div>
-</div>
-
-<div class="notice">
-  <em>ℹ</em> Desenvolvidos em laboratório isolado — fins educacionais e de pesquisa. Repositórios privados. Disponíveis para revisão técnica mediante solicitação.
-</div>
-
-<div class="pjgrid">
-
-  <div class="pj feat c-r" onclick="location.href='geminirat/'" style="cursor:pointer">
-    <div class="pjh">
-      <div class="pji">🦠</div>
-      <div class="pjbadges"><span class="pb pb-done">CONCLUÍDO</span><span class="pb pb-prv">PRIVADO</span><span class="pb pb-lab">LAB</span></div>
-    </div>
-    <div class="pjname">GeminiRAT</div>
-    <div class="pjrole">C2 Framework · Python · Malware Research</div>
-    <div class="pjdesc">
-      Framework C2 desenvolvido do zero: <strong>comunicação cliente-servidor via Sockets</strong>, persistência via registro do Windows, coleta de informações do host e exfiltração de dados em staging. Construído para estudar o comportamento real de malware — o mesmo lab foi usado com <strong>Zeek + Sysmon</strong> para derivar regras Sigma e alertas Wazuh, conectando perspectiva ofensiva e defensiva.
-    </div>
-    <div class="pjtags"><span class="pjtag">Python</span><span class="pjtag">Sockets</span><span class="pjtag">Persistence</span><span class="pjtag">Exfiltration</span><span class="pjtag">Sigma</span><span class="pjtag">Wazuh</span><span class="pjtag">Zeek</span><span class="pjtag">Sysmon</span></div>
-    <div class="pjf"><span>MITRE:</span><span class="mb">TA0011 C2</span><span class="mb">TA0010 Exfil</span><span class="mb">TA0003 Persist</span><span class="mb">TA0007 Discovery</span></div>
-  </div>
-
-  <div class="pj feat c-g" onclick="location.href='reconx/'" style="cursor:pointer">
-    <div class="pjh">
-      <div class="pji">🔍</div>
-      <div class="pjbadges"><span class="pb pb-wip">EM DESENVOLVIMENTO</span><span class="pb pb-lab">LAB</span></div>
-    </div>
-    <div class="pjname">ReconX v5</div>
-    <div class="pjrole">Pentest Orchestrator · Flask + SocketIO</div>
-    <div class="pjdesc">
-      Orquestrador de toolchain ofensivo que unifica <strong>8+ ferramentas</strong> (Nmap, Gobuster, Nikto, wafw00f, WhatWeb, entre outros) com UI em tempo real via SocketIO. Findings persistidos em <strong>SQLite por severidade</strong>, suporte a proxy para anonimização e per-tool timeout configurável.
-    </div>
-    <div class="pjtags"><span class="pjtag">Python</span><span class="pjtag">Flask</span><span class="pjtag">SocketIO</span><span class="pjtag">SQLite</span><span class="pjtag">Nmap</span><span class="pjtag">Gobuster</span><span class="pjtag">Nikto</span></div>
-    <div class="pjf"><span>MITRE:</span><span class="mb">TA0043 Recon</span><span class="mb">TA0007 Discovery</span></div>
-    <div class="wipbar"><div class="wl">progresso: 75%</div><div class="wt"><div class="wf" style="width:75%"></div></div></div>
-  </div>
-
-  <div class="pj feat c-b" onclick="location.href='nexus/'" style="cursor:pointer">
-    <div class="pjh">
-      <div class="pji">🌐</div>
-      <div class="pjbadges"><span class="pb pb-done">CONCLUÍDO</span><span class="pb pb-lab">LAB</span></div>
-    </div>
-    <div class="pjname">NEXUS v2.0</div>
-    <div class="pjrole">OSINT Intelligence Platform</div>
-    <div class="pjdesc">
-      Plataforma OSINT com geração de <strong>145+ dorks contextuais</strong> por alvo, entity risk scoring automatizado, integração com <strong>HIBP API</strong> para breach intelligence e fontes de inteligência brasileiras. Exportação de relatórios HTML — utilizado em consultorias freelance para clientes pequenos.
-    </div>
-    <div class="pjtags"><span class="pjtag">Python</span><span class="pjtag">HIBP API</span><span class="pjtag">Dork Gen</span><span class="pjtag">Risk Score</span><span class="pjtag">BR Intel</span><span class="pjtag">HTML Reports</span></div>
-    <div class="pjf"><span>MITRE:</span><span class="mb">TA0043 Recon</span><span class="mb">TA0009 Collection</span></div>
-  </div>
-
-  <div class="pj secondary c-p" onclick="location.href='react-agent/'" style="cursor:pointer">
-    <div class="pjh">
-      <div class="pji">🤖</div>
-      <div class="pjbadges"><span class="pb pb-wip">EM DESENVOLVIMENTO</span><span class="pb pb-ai">AI-POWERED</span></div>
-    </div>
-    <div class="pjname">ReAct Pentest Agent</div>
-    <div class="pjrole">Agente autônomo de pentest · Claude API + MCP</div>
-    <div class="pjdesc">
-      Agente de pentest autônomo com <strong>arquitetura ReAct loop</strong>: o LLM decide qual ferramenta executar, analisa o output e determina o próximo passo. MCP Server customizado expõe o toolkit ofensivo. Perfis por tipo de alvo: webapp, CMS, network, API.
-    </div>
-    <div class="pjtags"><span class="pjtag">Claude API</span><span class="pjtag">MCP</span><span class="pjtag">ReAct Loop</span><span class="pjtag">Python</span><span class="pjtag">AI Agent</span></div>
-    <div class="pjf"><span>TIPO:</span><span class="mb">AI-Assisted Pentest</span><span class="mb">Autonomous Recon</span></div>
-    <div class="wipbar"><div class="wl">progresso: 50%</div><div class="wt"><div class="wf" style="width:50%"></div></div></div>
-  </div>
-
-</div>
-
-<!-- EXPERIENCE -->
-<div id="exp" class="sec">
-  <span class="snum">04</span>
-  <span class="slbl">// Experiência</span>
-  <div class="sline"></div>
-</div>
-
-<div class="expitem ei-c">
-  <div class="er">Analista de Suporte de TI</div>
-  <div class="ec">Lobus Software</div>
-  <div class="ep">Agosto 2025 – Presente · Cascavel, PR</div>
-  <ul class="ebul">
-    <li>Administração de ambientes Windows Server, Active Directory e Linux <em>// contexto real dos sistemas que analiso em lab</em></li>
-    <li>Contato direto com soluções EDR/XDR em produção <em>// entendo como as defesas detectam comportamentos anômalos</em></li>
-    <li>Gestão de Backup &amp; Disaster Recovery com Acronis Cyber Protect (RTO/RPO, retenção)</li>
-  </ul>
-</div>
-<div class="expitem ei-p">
-  <div class="er">Técnico de Suporte de TI</div>
-  <div class="ec">Destro Distribuidor</div>
-  <div class="ep">Fevereiro 2024 – Agosto 2025</div>
-  <ul class="ebul">
-    <li>Suporte N1/N2, auditorias de TI e implementação de políticas de segurança internas</li>
-    <li>Gestão de ativos e operações de infraestrutura corporativa</li>
-  </ul>
-</div>
-<div class="expitem ei-p">
-  <div class="er">Auxiliar de TI</div>
-  <div class="ec">Destro Distribuidor</div>
-  <div class="ep">Julho 2023 – Janeiro 2024</div>
-  <ul class="ebul">
-    <li>Suporte técnico a usuários, manutenção de hardware e sistemas</li>
-  </ul>
-</div>
-
-<!-- CERTS -->
-<div id="certs" class="sec">
-  <span class="snum">05</span>
-  <span class="slbl">// Certificações &amp; Formação</span>
-  <div class="sline"></div>
-</div>
-
-<div class="certs">
-  <div class="cert"><div class="ci2">🎯</div><div><div class="cn">Certified Ethical Hacker</div><div class="cis">Cisco · 2024</div></div></div>
-  <div class="cert"><div class="ci2">🕵️</div><div><div class="cn">Threat Intelligence Analyst</div><div class="cis">arcX · 2023</div></div></div>
-  <div class="cert"><div class="ci2">🔐</div><div><div class="cn">Hacker Ético Associado</div><div class="cis">IBSEC · 2023</div></div></div>
-  <div class="cert"><div class="ci2">🌐</div><div><div class="cn">Cybersecurity for Everyone</div><div class="cis">Univ. of Maryland · 2024</div></div></div>
-  <div class="cert"><div class="ci2">🛡️</div><div><div class="cn">Junior Cybersecurity Analyst</div><div class="cis">Cisco · 2023</div></div></div>
-  <div class="cert"><div class="ci2">🎓</div><div><div class="cn">Gest. Seg. e Defesa Cibernética</div><div class="cis">UNINTER · cursando (Jan/2027)</div></div></div>
-</div>
-
-<div class="footer">
-  <div class="fcmd"><em>❯</em> ./contact.sh --open-to "Pentest · Vuln Analysis · Red Team"<span class="fcur"></span></div>
-  <div class="flinks">
-    <a class="flink" href="https://linkedin.com/in/scherer0" target="_blank">LinkedIn</a>
-    <a class="flink" href="https://credly.com/users/andre.scherer" target="_blank">Credly</a>
-    <a class="flink" href="mailto:andrescherer0@gmail.com">Email</a>
-  </div>
-</div>
-
-</div>
-</div>
-
-<script>
-var booted=false;
-function skipBoot(){
-  if(booted)return;
-  booted=true;
-  document.getElementById('boot').classList.add('out');
-  document.getElementById('main').classList.add('in');
-  setTimeout(function(){document.getElementById('boot').style.display='none';},600);
-}
-document.addEventListener('keydown',skipBoot);
-(function(){
-  var lines=document.querySelectorAll('.bl');
-  var delays=[0,350,650,900,1100,1450,1650,1850,2050,2200,2600];
-  lines.forEach(function(el,i){setTimeout(function(){el.classList.add('v');},delays[i]||i*150);});
-  setTimeout(skipBoot,3500);
-})();
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d12">
+<title>André Scherer · Infraestrutura, segurança & projetos pessoais</title>
+<meta name="description" content="Experiência em suporte e infraestrutura de TI, transição para segurança ofensiva e desenvolvimento de projetos pessoais. André Luiz Scherer, whx4mi.">
+<meta property="og:title" content="André Scherer · Infraestrutura, segurança & projetos pessoais">
+<meta property="og:description" content="Experiência em suporte e infraestrutura de TI, transição para segurança ofensiva e desenvolvimento de projetos pessoais. André Luiz Scherer, whx4mi.">
+<meta property="og:type" content="website">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="430">
+<meta property="og:image" content="https://whx4mi.github.io/assets/cover.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/interactive.css">
+<script defer src="assets/app.js">
 </script>
+<script defer src="assets/shell.js"></script>
+<script defer src="assets/terminal.js"></script>
+</head>
+<body id="inicio">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header">
+<a class="brand" href="#inicio" aria-label="whx4mi, início">
+<span class="brand-icon">w<span>×</span>
+</span>whx4mi<span class="brand-slash">/</span>
+</a>
+<nav aria-label="Principal">
+<a href="#trajetoria">Terminal</a>
+<a href="#projetos">Projetos</a>
+<a href="#repertorio">Repertório</a>
+<a class="nav-contact" href="#contato">Vamos conversar<span aria-hidden="true">+</span>
+</a>
+</nav>
+</header>
+<main id="conteudo">
+<section class="hero section-wrap" aria-labelledby="hero-title">
+<div class="hero-copy">
+<p class="eyebrow">
+<span class="eyebrow-line">
+</span>INFRAESTRUTURA · SEGURANÇA · CURIOSIDADE</p>
+<p class="intro-name">Olá, sou André Scherer.</p>
+<h1 id="hero-title">Entender sistemas.<br>
+<span class="accent">Construir soluções.</span>
+<br>Investigar segurança.</h1>
+<p class="hero-bio">Minha trajetória começou no suporte e na infraestrutura de TI. Hoje, direciono meus estudos para <strong>segurança ofensiva</strong> e desenvolvo projetos pessoais para colocar ideias em prática.</p>
+<div class="hero-actions">
+<a class="button primary" href="#trajetoria">Abrir terminal</a>
+<a class="button quiet" href="https://github.com/whx4mi" target="_blank" rel="noopener noreferrer">Meu GitHub <span aria-hidden="true">+</span>
+</a>
+</div>
+<p class="hero-location">Cascavel, Paraná <span aria-hidden="true">/</span> aberto a conexões e oportunidades em segurança</p>
+</div>
+<div class="hero-visual" role="img" aria-label="Diagrama conceitual conectando infraestrutura, desenvolvimento e segurança">
+<div class="orbital">
+<div class="orbit orbit-one">
+</div>
+<div class="orbit orbit-two">
+</div>
+<div class="orbit orbit-three">
+</div>
+<svg class="connections" viewBox="0 0 440 440" aria-hidden="true">
+<path d="M220 220 L124 105 M220 220 L342 153 M220 220 L306 344 M220 220 L91 306"/>
+<circle cx="124" cy="105" r="5"/>
+<circle cx="342" cy="153" r="5"/>
+<circle cx="306" cy="344" r="5"/>
+<circle cx="91" cy="306" r="5"/>
+</svg>
+<div class="core">
+<span aria-hidden="true">&gt;_</span>
+<span>whx4mi</span>
+</div>
+<span class="node-label node-a">infraestrutura</span>
+<span class="node-label node-b">segurança</span>
+<span class="node-label node-c">desenvolvimento</span>
+<span class="node-label node-d">pesquisa</span>
+<span class="visual-cross cross-a">+</span>
+<span class="visual-cross cross-b">+</span>
+</div>
+<div class="terminal">
+<div class="terminal-bar">
+<span class="terminal-dot" aria-hidden="true">
+</span>~/andre/perfil <span class="terminal-label">visão geral</span>
+</div>
+<dl>
+<div>
+<dt>base</dt>
+<dd>suporte & infraestrutura</dd>
+</div>
+<div>
+<dt>direção</dt>
+<dd>segurança ofensiva</dd>
+</div>
+<div>
+<dt>método</dt>
+<dd>estudar · testar · documentar</dd>
+</div>
+</dl>
+<p>
+<span class="accent">$</span> aprender --na-pratica<span class="cursor" aria-hidden="true">
+</span>
+</p>
+</div>
+</div>
+</section>
+<div class="focus-strip">
+<div class="section-wrap">
+<span>Experiência corporativa desde 2023</span>
+<span>Prática em laboratório</span>
+<span>Desenvolvimento pessoal</span>
+</div>
+</div>
+<section id="trajetoria" class="section-wrap section-space">
+<div class="section-heading">
+<div>
+<p class="eyebrow">TRAJETÓRIA</p>
+<h2>Explore minha trajetória.<br>Um comando por vez.</h2>
+</div>
+<p>Digite no terminal ou escolha um comando na guia ao lado para conhecer minha experiência, as ferramentas que desenvolvo e meus projetos pessoais.</p>
+</div>
+<div class="experience-shell" data-experience-shell data-state="complete" role="region" aria-label="Terminal interativo para conhecer André Scherer">
+  <div class="shell-titlebar">
+    <div class="shell-window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="shell-window-title">whx4mi@portfolio: ~</span>
+    <span class="shell-session">portfolio-shell</span>
+  </div>
+  <div class="shell-workspace">
+    <div class="shell-console">
+      <div class="shell-tab"><span aria-hidden="true">≡</span> ~/portfolio<span class="shell-tab-type">sessão interativa</span></div>
+      <div class="shell-scroll" data-shell-screen tabindex="0" role="region" aria-label="Histórico e respostas do terminal">
+<div class="shell-console-body" data-shell-initial>
+        <div class="shell-prompt-path" aria-hidden="true"><span>whx4mi</span>@portfolio <span class="shell-path">~/portfolio</span></div>
+        <p class="shell-command"><span class="sr-only">Comando de apresentação: cat experiencia.txt</span><span class="shell-dollar" aria-hidden="true">$</span> <span data-shell-command aria-hidden="true">cat experiencia.txt</span><span class="shell-caret" aria-hidden="true"></span></p>
+        <div class="shell-output" data-shell-output>
+          <p class="shell-file-heading"># experiência profissional <span>/ desde 2023</span></p>
+          <ol class="shell-records">
+<li class="shell-record">
+<div class="timeline-date">AGO 2025 — ATUAL</div>
+<h3>Analista de Suporte de TI</h3>
+<p class="company">Lobus Software</p>
+<p>Atuação com Windows Server, Active Directory e Linux. Contato com soluções EDR/XDR e rotinas de backup e recuperação com Acronis Cyber Protect.</p>
+
+</li>
+<li class="shell-record">
+<div class="timeline-date">FEV 2024 — AGO 2025</div>
+<h3>Técnico de Suporte de TI</h3>
+<p class="company">Destro Distribuidor</p>
+<p>Suporte N1/N2, gestão de ativos e infraestrutura, participação em auditorias de TI e políticas internas de segurança.</p>
+</li>
+<li class="shell-record">
+<div class="timeline-date">JUL 2023 — JAN 2024</div>
+<h3>Auxiliar de TI</h3>
+<p class="company">Destro Distribuidor</p>
+<p>Suporte a usuários, manutenção de hardware e apoio à operação de sistemas.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="shell-history" data-shell-history></div>
+</div>
+<form class="shell-input-form" data-shell-form hidden autocomplete="off"><label class="sr-only" for="shell-input">Digite um comando do portfólio</label><span class="shell-input-user" aria-hidden="true">visitante<span>@whx4mi</span></span><div class="shell-input-row"><span class="shell-dollar" aria-hidden="true">$</span><input id="shell-input" name="command" class="shell-input" type="text" placeholder="Digite help para começar" aria-describedby="shell-input-hint" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" enterkeyhint="send"><button class="shell-submit" type="submit">Executar</button></div><p id="shell-input-hint">Digite um comando e pressione Enter. Use Tab para completar.</p></form>
+</div>
+<aside class="shell-help" aria-label="Guia de comandos"><details class="shell-help-panel" open><summary><span><span class="help-symbol" aria-hidden="true">?</span> Guia de comandos</span><span class="help-chevron" aria-hidden="true">⌄</span></summary><div class="shell-help-content"><p>Clique para executar ou digite no terminal.</p><div class="shell-command-guide"><button type="button" data-run-command="whoami"><code>whoami</code><span>Quem sou e para onde estou indo</span></button><button type="button" data-run-command="experiencia"><code>experiencia</code><span>Minha trajetória profissional</span></button><button type="button" data-run-command="ferramentas"><code>ferramentas</code><span>Ferramentas e estudos de segurança</span></button><button type="button" data-run-command="projetos"><code>projetos</code><span>Todos os projetos pessoais</span></button><button type="button" data-run-command="projeto reconx"><code>projeto reconx</code><span>Detalhes de um projeto</span></button><button type="button" data-run-command="skills"><code>skills</code><span>Trabalho, estudos e desenvolvimento</span></button><button type="button" data-run-command="formacao"><code>formacao</code><span>Formação e aprendizado</span></button><button type="button" data-run-command="contato"><code>contato</code><span>Vamos conversar</span></button></div><div class="shell-utilities"><button type="button" data-run-command="help">help</button><button type="button" data-run-command="ls">ls</button><button type="button" data-run-command="neofetch">neofetch</button><button type="button" data-run-command="history">history</button><button type="button" data-run-command="clear">clear</button></div><p class="shell-key-hints"><kbd>Tab</kbd> completa<br><kbd>↑</kbd> <kbd>↓</kbd> histórico<br><kbd>Esc</kbd> apaga a linha</p></div></details></aside>
+</div>
+<div class="shell-statusbar"><span class="shell-status-icon" aria-hidden="true">✓</span><span data-shell-status role="status">3 experiências carregadas</span><button type="button" data-shell-toggle hidden>Repetir animação</button><span class="shell-encoding" aria-hidden="true">UTF-8</span></div>
+</div>
+</section>
+<section id="projetos" class="section-wrap section-space">
+<div class="section-heading">
+<div>
+<p class="eyebrow command-eyebrow"><span class="sr-only">PROJETOS PESSOAIS</span><span aria-hidden="true">$</span><span data-reveal-command="ls -la projetos/" aria-hidden="true">ls -la projetos/</span></p>
+<h2>Ideias que viram<br>
+<span class="accent">prática.</span>
+</h2>
+</div>
+<p>Ferramentas de segurança, aplicações web e investigações técnicas. Cada projeto é uma oportunidade de aprender construindo.</p>
+</div>
+<div class="filter-bar">
+<div class="filters" role="group" aria-label="Filtrar projetos">
+<button type="button" class="filter active" data-filter="todos" aria-pressed="true">Todos</button>
+<button type="button" class="filter" data-filter="seguranca" aria-pressed="false">Segurança</button>
+<button type="button" class="filter" data-filter="desenvolvimento" aria-pressed="false">Desenvolvimento</button>
+<button type="button" class="filter" data-filter="pesquisa" aria-pressed="false">Pesquisa</button>
+</div>
+<p id="project-count" aria-live="polite">8 projetos</p>
+</div>
+<div class="project-grid">
+<article class="project-card featured" data-category="seguranca">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">◎</span>
+<span class="project-kind">Segurança</span>
+</div>
+<p class="project-state">Em desenvolvimento</p>
+<h3>
+<a href="reconx/">ReconX</a>
+</h3>
+<p class="project-tag">Reconhecimento & organização de evidências</p>
+<p class="project-description">Uma interface local para coordenar ferramentas de reconhecimento, organizar resultados e apoiar a triagem de achados.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Python</li>
+<li>Flask</li>
+<li>Socket.IO</li>
+<li>SQLite</li>
+</ul>
+<div class="project-bottom">
+<a href="reconx/">Conhecer o projeto</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+<article class="project-card featured" data-category="desenvolvimento">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">⌁</span>
+<span class="project-kind">Desenvolvimento</span>
+</div>
+<p class="project-state">Projeto pessoal</p>
+<h3>
+<a href="https://github.com/whx4mi/entrega-rapida" target="_blank" rel="noopener noreferrer">EntregaRápida</a>
+</h3>
+<p class="project-tag">Aplicação web para um problema do dia a dia</p>
+<p class="project-description">PWA para leitura de etiquetas com OCR e organização de rotas. Um projeto para explorar interfaces, dados e integrações.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Next.js</li>
+<li>TypeScript</li>
+<li>Supabase</li>
+<li>Tesseract.js</li>
+</ul>
+<div class="project-bottom">
+<a href="https://github.com/whx4mi/entrega-rapida" target="_blank" rel="noopener noreferrer">Ver repositório</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+<article class="project-card " data-category="seguranca">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">&gt;_</span>
+<span class="project-kind">Segurança</span>
+</div>
+<p class="project-state">Código público</p>
+<h3>
+<a href="https://github.com/whx4mi/pentk" target="_blank" rel="noopener noreferrer">pentk</a>
+</h3>
+<p class="project-tag">Toolkit em linha de comando</p>
+<p class="project-description">Scripts Shell que organizam descoberta de serviços e módulos de testes, com resultados separados por alvo.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Shell</li>
+<li>CLI</li>
+<li>Reconhecimento</li>
+</ul>
+<div class="project-bottom">
+<a href="https://github.com/whx4mi/pentk" target="_blank" rel="noopener noreferrer">Ver repositório</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+<article class="project-card " data-category="desenvolvimento">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">&lt;/&gt;</span>
+<span class="project-kind">Desenvolvimento</span>
+</div>
+<p class="project-state">Desenvolvimento pessoal · código privado</p>
+<h3>Link2Pay</h3>
+<p class="project-tag">Catálogo, pedidos & pagamentos</p>
+<p class="project-description">Projeto de plataforma para pequenos lojistas, com vitrine digital, pedidos e integração de pagamentos. Aprendizado prático em desenvolvimento web.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Next.js</li>
+<li>TypeScript</li>
+<li>Supabase</li>
+<li>Mercado Pago</li>
+</ul>
+<div class="project-bottom">
+<span>Código privado</span>
+<span aria-hidden="true">⌑</span>
+</div>
+</article>
+<article class="project-card " data-category="pesquisa">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">⌘</span>
+<span class="project-kind">Pesquisa</span>
+</div>
+<p class="project-state">Pesquisa em laboratório</p>
+<h3>
+<a href="geminirat/">GeminiRAT</a>
+</h3>
+<p class="project-tag">Estudo de comunicação cliente-servidor</p>
+<p class="project-description">Projeto de pesquisa em Python para estudar comunicação C2 e comportamento de agentes em ambiente controlado.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Python</li>
+<li>Redes</li>
+<li>Laboratório</li>
+</ul>
+<div class="project-bottom">
+<a href="geminirat/">Conhecer o projeto</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+<article class="project-card " data-category="seguranca">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">◉</span>
+<span class="project-kind">Segurança</span>
+</div>
+<p class="project-state">Projeto pessoal</p>
+<h3>
+<a href="nexus/">NEXUS</a>
+</h3>
+<p class="project-tag">Organização de reconhecimento passivo</p>
+<p class="project-description">Estudo de ferramentas OSINT para reunir consultas, fontes abertas e informações em um fluxo mais organizado.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Python</li>
+<li>OSINT</li>
+<li>Relatórios</li>
+</ul>
+<div class="project-bottom">
+<a href="nexus/">Conhecer o projeto</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+<article class="project-card " data-category="pesquisa">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">✳</span>
+<span class="project-kind">Pesquisa</span>
+</div>
+<p class="project-state">Experimental · em desenvolvimento</p>
+<h3>
+<a href="react-agent/">ReAct Pentest Agent</a>
+</h3>
+<p class="project-tag">Exploração de IA aplicada a ferramentas</p>
+<p class="project-description">Experimentos com LLMs, ciclos ReAct e MCP para apoiar o uso de ferramentas de segurança e a análise de resultados.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Python</li>
+<li>LLMs</li>
+<li>MCP</li>
+</ul>
+<div class="project-bottom">
+<a href="react-agent/">Conhecer o projeto</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+<article class="project-card " data-category="pesquisa">
+<div class="project-top">
+<span class="project-icon" aria-hidden="true">▧</span>
+<span class="project-kind">Pesquisa</span>
+</div>
+<p class="project-state">Fork · trabalho em andamento</p>
+<h3>
+<a href="https://github.com/whx4mi/gtavi-rx5700" target="_blank" rel="noopener noreferrer">RX 5700 / VIctory</a>
+</h3>
+<p class="project-tag">Investigação de compatibilidade gráfica</p>
+<p class="project-description">Estudos e ajustes para hardware específico sobre o projeto VIctory. O foco é investigar renderização, memória e desempenho, preservando os créditos da base.</p>
+<ul class="tags" aria-label="Tecnologias e temas">
+<li>Diagnóstico</li>
+<li>GPU</li>
+<li>Documentação</li>
+</ul>
+<div class="project-bottom">
+<a href="https://github.com/whx4mi/gtavi-rx5700" target="_blank" rel="noopener noreferrer">Ver repositório</a>
+<span aria-hidden="true">+</span>
+</div>
+</article>
+</div>
+<p class="section-note">Projetos de segurança voltados a estudos, laboratórios e testes autorizados. Código publicado e documentação mostram o contexto de cada projeto.</p>
+</section>
+<section id="repertorio" class="repertoire section-space">
+<div class="section-wrap">
+<div class="section-heading">
+<div>
+<p class="eyebrow command-eyebrow"><span class="sr-only">REPERTÓRIO</span><span aria-hidden="true">$</span><span data-reveal-command="cat skills.conf" aria-hidden="true">cat skills.conf</span></p>
+<h2>O que trago.<br>O que estou desenvolvendo.</h2>
+</div>
+<p>Experiência profissional e aprendizado prático aparecem com seus respectivos contextos.</p>
+</div>
+<div class="repertoire-grid">
+<article>
+<span class="context-label">NO TRABALHO</span>
+<h3>Suporte & infraestrutura</h3>
+<p>Rotina com suporte técnico, ambientes corporativos, redes, administração de sistemas e continuidade.</p>
+<ul class="plain-list">
+<li>Windows Server · Active Directory · Linux</li>
+<li>Suporte N1/N2 · ativos de TI</li>
+<li>Backup & recuperação · Acronis</li>
+<li>Contato com EDR/XDR em produção</li>
+</ul>
+</article>
+<article>
+<span class="context-label coral">NOS ESTUDOS E LABS</span>
+<h3>Segurança ofensiva</h3>
+<p>Transição apoiada em laboratórios, CTFs, estudo de vulnerabilidades e ferramentas próprias.</p>
+<ul class="plain-list">
+<li>Reconhecimento e enumeração de serviços</li>
+<li>Segurança web · OWASP Top 10</li>
+<li>Nmap · Burp Suite · Wireshark</li>
+<li>TryHackMe · ambientes controlados</li>
+</ul>
+<a class="text-link" href="https://tryhackme.com/p/whx4mi" target="_blank" rel="noopener noreferrer">Perfil no TryHackMe</a>
+</article>
+<article>
+<span class="context-label lavender">NOS PROJETOS PESSOAIS</span>
+<h3>Desenvolvimento & IA</h3>
+<p>Programação e integrações aplicadas a problemas que quero explorar. Uso IA como apoio à pesquisa, análise e desenvolvimento.</p>
+<ul class="plain-list">
+<li>Python · Shell · automação</li>
+<li>Next.js · TypeScript · Supabase</li>
+<li>APIs · interfaces · organização de dados</li>
+<li>Experimentos com LLMs e MCP</li>
+</ul>
+</article>
+</div>
+</div>
+</section>
+<section id="formacao" class="section-wrap section-space">
+<div class="section-heading">
+<div>
+<p class="eyebrow command-eyebrow"><span class="sr-only">FORMAÇÃO CONTÍNUA</span><span aria-hidden="true">$</span><span data-reveal-command="cat formacao.txt" aria-hidden="true">cat formacao.txt</span></p>
+<h2>Aprendizado em movimento.</h2>
+</div>
+<a class="button quiet" href="https://credly.com/users/andre.scherer" target="_blank" rel="noopener noreferrer">Ver credenciais no Credly</a>
+</div>
+<div class="education-main">
+<span class="context-label">GRADUAÇÃO EM ANDAMENTO</span>
+<h3>Gestão de Segurança e Defesa Cibernética</h3>
+<p>UNINTER · conclusão prevista: jan. 2027</p>
+</div>
+<div class="courses">
+<article>
+<span>Cisco · 2024</span>
+<h3>Ethical Hacker</h3>
+<p>Formação em segurança ofensiva</p>
+</article>
+<article>
+<span>arcX · 2023</span>
+<h3>Foundation Level Threat Intelligence</h3>
+<p>Inteligência de ameaças</p>
+</article>
+<article>
+<span>IBSEC · 2023</span>
+<h3>Hacker Ético Associado</h3>
+<p>Fundamentos de hacking ético</p>
+</article>
+<article>
+<span>University of Maryland · 2024</span>
+<h3>Cybersecurity for Everyone</h3>
+<p>Fundamentos de cibersegurança</p>
+</article>
+</div>
+</section>
+<section id="contato" class="section-wrap contact-section">
+<p class="eyebrow command-eyebrow"><span class="sr-only">PRÓXIMAS CONEXÕES</span><span aria-hidden="true">$</span><span data-reveal-command="cat contato.txt" aria-hidden="true">cat contato.txt</span></p>
+<h2>Vamos trocar<br>
+<span class="accent">uma ideia?</span>
+</h2>
+<div class="contact-layout">
+<p>Busco oportunidades para evoluir em segurança ofensiva e conexões com pessoas que gostam de construir e investigar tecnologia.</p>
+<div class="contact-links">
+<a class="email-link" href="mailto:andrescherer0@gmail.com">andrescherer0@gmail.com</a>
+<div>
+<a href="https://linkedin.com/in/scherer0" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+<a href="https://github.com/whx4mi" target="_blank" rel="noopener noreferrer">GitHub</a>
+<button id="copy-email" type="button" hidden>Copiar e-mail</button>
+</div>
+<p id="copy-status" role="status">
+</p>
+</div>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<a class="brand" href="#inicio">whx4mi<span class="brand-slash">/</span>
+</a>
+<p>André Luiz Scherer · Cascavel, PR</p>
+<a href="https://github.com/whx4mi">GitHub</a>
+<span class="footer-note">Construindo, estudando, documentando.</span>
+</footer>
 </body>
 </html>

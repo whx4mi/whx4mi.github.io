@@ -1,0 +1,51 @@
+/* Shell presentation: same palette, scroll-triggered progressive enhancement. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.experience-shell{--shell-line:#27342e;position:relative;border:1px solid #45543a;border-radius:12px;background:#0c1115;box-shadow:0 24px 85px #0005,0 0 70px #d7ff6404;overflow:hidden;isolation:isolate}
+.experience-shell::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#d7ff6408,transparent 45%);z-index:-1}
+.shell-titlebar{min-height:52px;display:flex;align-items:center;gap:1rem;padding:.85rem 1.35rem;border-bottom:1px solid var(--line);background:#171e22;color:var(--muted);font: .8rem var(--mono)}
+.shell-window-dots{display:flex;gap:7px;flex-shrink:0}.shell-window-dots i{display:block;width:9px;height:9px;border-radius:50%;background:#66736b}.shell-window-dots i:first-child{background:var(--coral)}.shell-window-dots i:nth-child(2){background:#c6ba79}.shell-window-dots i:last-child{background:#a5c66a}
+.shell-window-title{margin:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shell-session{color:#b7c6b7;font-size:.75rem}
+.shell-workspace{display:grid;grid-template-columns:210px minmax(0,1fr)}
+.shell-sidebar{padding:1.5rem 0;background:#101619;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.shell-sidebar-label{font: .68rem var(--mono);letter-spacing:.15em;color:#8b9a8f;margin:0 1.25rem 1.4rem}
+.shell-root{font: .8rem var(--mono);color:#d4ddd3;margin:0 1.2rem 1rem;display:flex;gap:.6rem}
+.shell-root>span{color:var(--accent)}
+nav.shell-files{display:flex;flex-direction:column;align-items:stretch;gap:0;font: .75rem var(--mono)}
+nav.shell-files a{padding:.65rem 1rem .65rem 1.3rem;display:flex;align-items:center;gap:.6rem;border-left:2px solid transparent;white-space:nowrap;color:#a8b3ab}
+nav.shell-files a>span{color:#6f8274;font-size:.95rem;line-height:1}
+nav.shell-files a.selected{border-left-color:var(--accent);color:var(--accent);background:#d7ff640a}
+nav.shell-files a:hover{background:#d7ff6407;color:var(--text)}
+.shell-sidebar-note{margin:auto 1.3rem 0;padding-top:3rem}.shell-sidebar-note>span{font:.65rem var(--mono);color:#a2ad9b;letter-spacing:.12em;border:1px solid var(--line);border-radius:3px;padding:.25rem .45rem}.shell-sidebar-note p{font-size:.8rem;line-height:1.8;margin-top:.8rem;color:#9caaa0}
+.shell-console{min-width:0;position:relative;background-image:linear-gradient(#d7ff6402 1px,transparent 1px);background-size:100% 4px}
+.shell-tab{font:.75rem var(--mono);color:#cbd7c9;width:fit-content;min-width:245px;display:flex;gap:.6rem;align-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--accent);padding:.8rem 1.5rem;background:#d7ff6404}
+.shell-tab>span:first-child{color:var(--accent)}.shell-tab-type{margin-left:auto;color:#8b9b8d;font-size:.68rem}
+.shell-console-body{padding:1.8rem 2.2rem 1.4rem}
+.shell-prompt-path{font:.8rem var(--mono);color:#a6b6ab;display:flex;gap:0;flex-wrap:wrap;line-height:1.8}.shell-prompt-path>span:first-child{color:var(--accent)}.shell-path{color:var(--lavender);margin-left:.8rem}
+.shell-command{font:clamp(.9rem,1.5vw,1.05rem)/1.8 var(--mono);color:var(--text);margin:.25rem 0 1.5rem;min-height:1.8em;white-space:nowrap}
+.shell-dollar{color:var(--accent);margin-right:.45rem}.shell-command [data-shell-command]{color:#ecf5dd}.shell-caret{display:inline-block;width:.58em;height:1.1em;background:var(--accent);margin-left:.35rem;vertical-align:-.13em;animation:shell-blink 1s step-end infinite}
+.shell-command .shell-caret{display:none}.shell-armed .shell-command .shell-caret{display:inline-block}.experience-shell[data-state="complete"] .shell-command .shell-caret{display:none}
+.shell-file-heading{font:.75rem/1.8 var(--mono);color:#a1b18e;border-bottom:1px solid #29382b;padding-bottom:1rem;margin-bottom:1.4rem}.shell-file-heading span{color:#829082;margin-left:.4rem}
+.shell-records{list-style:none;margin:0;padding:0;display:grid;gap:1.5rem}
+.shell-record{padding:0 0 1.5rem 1.3rem;position:relative;border-left:1px solid #34482c;border-bottom:1px solid #27342e;transition:opacity .35s ease,transform .35s ease}
+.shell-record::before{content:'';position:absolute;left:-3px;top:5px;width:5px;height:5px;background:#759a51}
+.shell-record:first-child{border-left-color:var(--accent)}.shell-record:first-child::before{background:var(--accent);box-shadow:0 0 10px #d7ff6440}
+.shell-record .timeline-date{font:.72rem/1.7 var(--mono);color:#a2b28f;letter-spacing:.04em;margin-bottom:.6rem}
+.shell-record h3{font-family:var(--mono);font-size:clamp(1rem,1.5vw,1.2rem);letter-spacing:-.045em;line-height:1.5;color:#edf4e9;margin-bottom:.4rem}
+.shell-record .company{color:var(--accent);font:.85rem/1.7 var(--mono);margin-bottom:.6rem}
+.shell-record>p:last-of-type{font-size:.95rem;line-height:1.85;max-width:650px;color:#b1bbb5}
+.shell-record:last-child{border-bottom:0;padding-bottom:.2rem}
+.shell-finish{display:flex;align-items:center;margin-top:1.5rem;font:1rem var(--mono)}
+.shell-statusbar{display:flex;align-items:center;gap:.6rem;border-top:1px solid #34432c;background:#18221a;padding:.65rem 1.25rem;color:#bacbaa;font:.72rem/1.6 var(--mono);min-height:42px}
+.shell-status-icon{color:var(--accent)}.shell-statusbar button{font:inherit;border:0;background:none;color:var(--accent);padding:0;line-height:1.8;margin-left:auto;text-decoration:underline;text-underline-offset:4px}.shell-encoding{color:#8d9c85;margin-left:1rem}
+.shell-armed:not([data-state="complete"]) .shell-record:not(.is-shown){opacity:0;transform:translateY(8px)}
+.shell-armed:not([data-state="complete"]) .shell-file-heading,.shell-armed:not([data-state="complete"]) .shell-finish{opacity:0}
+.shell-armed.has-output .shell-file-heading{opacity:1;transition:opacity .25s}
+.experience-shell[data-state="typing"]{border-color:#89a957;box-shadow:0 24px 85px #0005,0 0 45px #d7ff640a}
+.command-eyebrow{gap:.65rem;font-size:.85rem;letter-spacing:.015em;text-transform:none}.command-eyebrow>span:nth-child(2){color:#839771}.command-eyebrow>span:last-child{color:var(--accent)}
+.command-eyebrow.is-typing>span:last-child::after{content:'';display:inline-block;width:.5em;height:.95em;background:var(--accent);vertical-align:-.1em;margin-left:.35rem;animation:shell-blink 1s step-end infinite}
+@keyframes shell-blink{0%,48%{opacity:1}49%,100%{opacity:0}}
+@media(max-width:1050px){.shell-workspace{grid-template-columns:185px minmax(0,1fr)}.shell-console-body{padding:1.6rem}.shell-sidebar-note{margin-inline:1rem}nav.shell-files a{font-size:.7rem;padding-left:1rem}}
+@media(max-width:760px){.shell-workspace{grid-template-columns:minmax(0,1fr)}.shell-sidebar{display:none}.shell-titlebar{padding:.85rem 1rem;gap:.7rem}.shell-window-title{font-size:.68rem}.shell-session{display:none}.shell-tab{min-width:0;width:100%;border-right:0;padding:.8rem 1.25rem}.shell-console-body{padding:1.4rem 1.25rem}.shell-file-heading span{display:block;margin:0}.shell-record{padding-left:1rem}.shell-record h3{font-size:1rem}.shell-record>p:last-of-type{font-size:.95rem;line-height:1.8}.shell-statusbar{padding:.7rem 1rem;flex-wrap:wrap;font-size:.65rem;gap:.4rem .5rem}.shell-statusbar button{font-size:.7rem}.shell-encoding{display:none}.shell-prompt-path{font-size:.73rem}.shell-command{font-size:.9rem}.experience-shell{border-radius:8px}.shell-tab-type{font-size:.65rem}.command-eyebrow{font-size:.8rem}}
+@media(max-width:380px){.shell-window-title{font-size:.6rem}.shell-window-dots{gap:5px}.shell-window-dots i{width:7px;height:7px}.shell-console-body{padding:1.25rem 1rem}.shell-command{font-size:.85rem}.shell-statusbar button{margin-left:0;width:100%;text-align:left}.shell-record .timeline-date{font-size:.65rem}}
+@media(prefers-reduced-motion:reduce){.shell-caret,.command-eyebrow.is-typing>span:last-child::after{animation:none}.shell-armed .shell-record:not(.is-shown),.shell-armed .shell-file-heading,.shell-armed .shell-finish{opacity:1!important;transform:none!important}.shell-record{transition:none}}
+@media print{.shell-armed .shell-record:not(.is-shown),.shell-armed .shell-file-heading,.shell-armed .shell-finish{opacity:1!important;transform:none!important}.shell-sidebar,.shell-statusbar button{display:none}.shell-workspace{display:block}}
