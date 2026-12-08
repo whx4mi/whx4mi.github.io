@@ -2,7 +2,7 @@
 
 [Abrir portfólio](https://whx4mi.github.io)
 
-Site estático sobre minha experiência em suporte e infraestrutura, transição para segurança ofensiva e projetos pessoais.
+Site estático sobre minha experiência em suporte, infraestrutura e operação cloud, transição para segurança ofensiva e projetos pessoais com uso frequente de IA.
 
 ## Organização
 
@@ -10,10 +10,13 @@ Site estático sobre minha experiência em suporte e infraestrutura, transição
 - `assets/style.css`: identidade visual compartilhada pelas páginas.
 - `assets/shell.css` e `assets/shell.js`: apresentação animada da experiência.
 - `assets/interactive.css` e `assets/terminal.js`: terminal interativo e guia de comandos.
+- `assets/ai.css`: seção de uso de IA no fluxo de trabalho.
 - `assets/app.js`: filtros dos projetos e cópia do e-mail.
-- `reconx/`, `geminirat/`, `nexus/` e `react-agent/`: páginas dos projetos.
+- `reconx/`, `geminirat/`, `nexus/`, `react-agent/` e `malware-lab/`: páginas dos projetos.
 
 As respostas do terminal usam o conteúdo da página principal. Edite os projetos, experiências e formações no HTML; os comandos passam a refletir esses dados.
+
+O comando `ia`, também disponível como `cat ia-workflow.md`, apresenta o uso frequente de Claude, ChatGPT e Gemini, com os contextos de pesquisa, automação, desenvolvimento e revisão.
 
 ## Publicação e substituição
 

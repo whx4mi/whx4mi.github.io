@@ -31,20 +31,21 @@
     ['projetos pesquisa', 'Somente projetos de pesquisa'],
     ['projeto <nome>', 'Detalhes e link de um projeto'],
     ['skills', 'Repertório profissional e de estudos'],
+    ['ia', 'Como uso Claude, ChatGPT, Gemini e agentes no fluxo de trabalho'],
     ['formacao', 'Graduação e formações'],
     ['contato', 'E-mail e redes profissionais'],
     ['github', 'Meu perfil e código público'],
     ['linkedin', 'Meu perfil profissional'],
     ['ls', 'Arquivos e pastas deste portfólio'],
-    ['cat <arquivo>', 'Lê sobre.txt, experiencia.txt, skills.conf, formacao.txt ou contato.txt'],
+    ['cat <arquivo>', 'Lê sobre.txt, experiencia.txt, skills.conf, ia-workflow.md, formacao.txt ou contato.txt'],
     ['neofetch', 'Resumo do perfil em estilo terminal'],
     ['pwd', 'Pasta atual do portfólio'],
     ['history', 'Comandos desta visita'],
     ['clear', 'Limpa o terminal']
   ];
-  const aliases = { ajuda: 'help', sobre: 'whoami', experiencia: 'experiencia', habilidades: 'skills', certificacoes: 'formacao', historico: 'history', limpar: 'clear', ferramentas: 'ferramentas' };
-  const files = { 'sobre.txt': 'whoami', 'experiencia.txt': 'experiencia', 'skills.conf': 'skills', 'formacao.txt': 'formacao', 'contato.txt': 'contato' };
-  const projectAliases = { 'react-agent': 'ReAct Pentest Agent', react: 'ReAct Pentest Agent', 'entrega-rapida': 'EntregaRápida', entrega: 'EntregaRápida', rx5700: 'RX 5700 / VIctory', victory: 'RX 5700 / VIctory', 'gtavi-rx5700': 'RX 5700 / VIctory' };
+  const aliases = { ajuda: 'help', sobre: 'whoami', ai: 'ia', experiencia: 'experiencia', habilidades: 'skills', certificacoes: 'formacao', historico: 'history', limpar: 'clear', ferramentas: 'ferramentas' };
+  const files = { 'sobre.txt': 'whoami', 'experiencia.txt': 'experiencia', 'skills.conf': 'skills', 'ia-workflow.md': 'ia', 'formacao.txt': 'formacao', 'contato.txt': 'contato' };
+  const projectAliases = { lab: 'Malware Detonation Lab', 'malware-lab': 'Malware Detonation Lab', 'react-agent': 'ReAct Pentest Agent', react: 'ReAct Pentest Agent', 'entrega-rapida': 'EntregaRápida', entrega: 'EntregaRápida', rx5700: 'RX 5700 / VIctory', victory: 'RX 5700 / VIctory', 'gtavi-rx5700': 'RX 5700 / VIctory' };
   const suggestions = [...commands.map(([c]) => c).filter(c => !c.includes('<')), ...Object.keys(files).map(f => 'cat ' + f), ...projects.map(p => 'projeto ' + (p.name === 'ReAct Pentest Agent' ? 'react-agent' : p.name === 'EntregaRápida' ? 'entrega-rapida' : p.name === 'RX 5700 / VIctory' ? 'rx5700' : normalize(p.name)))];
 
   shell.classList.add('shell-interactive');
@@ -97,7 +98,7 @@
       hint(result, 'Conheça a trajetória com experiencia e os projetos com projetos.'); return result;
     }
     if (command === 'experiencia' && !argument) return experience();
-    if (command === 'ferramentas' && !argument) return listProjects(projects.filter(p => ['ReconX', 'pentk', 'GeminiRAT', 'NEXUS', 'ReAct Pentest Agent'].includes(p.name)), 'Ferramentas e estudos de segurança');
+    if (command === 'ferramentas' && !argument) return listProjects(projects.filter(p => ['ReconX', 'pentk', 'GeminiRAT', 'NEXUS', 'ReAct Pentest Agent', 'Malware Detonation Lab'].includes(p.name)), 'Ferramentas e estudos de segurança');
     if (command === 'projetos') {
       const categories = { dev: 'desenvolvimento', desenvolvimento: 'desenvolvimento', seguranca: 'seguranca', pesquisa: 'pesquisa' };
       if (argument && !categories[argument]) return usage('Use projetos, projetos dev, projetos seguranca ou projetos pesquisa.');
@@ -108,13 +109,24 @@
       const target = normalize(projectAliases[argument] || argument);
       const project = projects.find(p => normalize(p.name) === target);
       if (project) return listProjects([project], project.name, true);
-      return usage('Informe um projeto: reconx, pentk, link2pay, geminirat, nexus, react-agent, entrega-rapida ou rx5700.');
+      return usage('Informe um projeto: reconx, pentk, link2pay, geminirat, nexus, react-agent, entrega-rapida, malware-lab ou rx5700.');
     }
     if (command === 'skills' && !argument) {
       const result = output('Repertório com contexto');
       const list = node('ul', undefined, 'terminal-result-list');
       skillGroups.forEach(group => { const li = node('li'); li.append(node('p', group.context, 'terminal-result-meta'), node('h4', group.title), node('p', group.description)); const items = node('ul', undefined, 'plain-list'); group.items.forEach(item => items.append(node('li', item))); li.append(items); list.append(li); });
       result.append(list); return result;
+    }
+    if (command === 'ia' && !argument) {
+      const result = output('IA no fluxo de trabalho / uso frequente');
+      result.append(node('p', read(document, '.ai-intro')));
+      const list = node('ul', undefined, 'terminal-result-list');
+      document.querySelectorAll('.ai-workflows li').forEach(stage => {
+        const li = node('li'); li.append(node('h4', read(stage, 'h3')), node('p', read(stage, 'p'))); list.append(li);
+      });
+      list.style.marginTop = '1rem'; result.append(list);
+      hint(result, 'Também disponível como cat ia-workflow.md. Experimente projeto react-agent para conhecer o estudo de LLMs e MCP.');
+      return result;
     }
     if (command === 'formacao' && !argument) {
       const result = output('Formação contínua');
@@ -146,7 +158,7 @@
     if (command === 'neofetch' && !argument) {
       const result = output(); const fetch = node('div', undefined, 'terminal-fetch');
       fetch.append(node('pre', '┌────────┐\n│  >_    │\n│ whx4mi │\n└────────┘'));
-      const text = node('div'); text.append(node('h3', 'André Scherer'), node('p', 'Base: suporte & infraestrutura'), node('p', 'Direção: segurança ofensiva'), node('p', 'Prática: estudos & projetos pessoais'), node('p', 'Local: Cascavel, PR'));
+      const text = node('div'); text.append(node('h3', 'André Scherer'), node('p', 'Base: suporte & infraestrutura'), node('p', 'Atual: ' + jobs[0].company), node('p', 'IA: uso frequente na rotina'), node('p', 'Direção: segurança ofensiva'), node('p', 'Prática: estudos & projetos pessoais'), node('p', 'Local: Cascavel, PR'));
       fetch.append(text); result.append(fetch); return result;
     }
     return usage('Comando não encontrado. Digite help ou escolha uma opção na guia de comandos.');
