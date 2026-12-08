@@ -165,10 +165,11 @@
   }
   function usage(text) { const result = output(); result.append(node('p', text, 'terminal-error')); return result; }
   function finishIntro() { shell.dispatchEvent(new CustomEvent('portfolio:terminal-interact')); }
-  function clearScreen() { finishIntro(); initial.hidden = true; transcript.replaceChildren(); status.textContent = 'Terminal limpo · digite help para começar'; screen.scrollTop = 0; }
+  function clearScreen() { finishIntro(); window.PortfolioStream?.finish(transcript); initial.hidden = true; transcript.replaceChildren(); status.textContent = 'Terminal limpo · digite help para começar'; screen.scrollTop = 0; }
   function execute(raw, focus = false) {
     const text = raw.trim(); if (!text) return;
     finishIntro();
+    window.PortfolioStream?.finish(transcript);
     if (history.at(-1) !== text) history.push(text);
     if (history.length > 80) history.shift();
     historyIndex = history.length; draft = ''; input.value = '';
@@ -179,6 +180,7 @@
       entry.setAttribute('aria-label', 'Resposta ao comando ' + text);
       const echo = node('p', undefined, 'terminal-echo'); echo.append(node('span', '$'), node('span', text));
       entry.append(echo, render(text)); transcript.append(entry);
+      window.PortfolioStream?.revealResponse(entry);
       while (transcript.children.length > 30) transcript.firstElementChild.remove();
       status.textContent = 'Comando concluído: ' + text;
       screen.scrollTop = screen.scrollHeight;

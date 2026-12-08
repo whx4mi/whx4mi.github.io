@@ -1,0 +1,11 @@
+/* Terminal output is visual only; semantic text and layout remain available. */
+.terminal-stream-host{position:relative}
+.terminal-stream-source{opacity:0!important}
+.terminal-stream-copy{pointer-events:none;user-select:none;overflow-wrap:inherit}
+.terminal-stream-copy::after{content:'';display:inline-block;width:.45em;height:1em;margin-left:.2em;background:var(--red);vertical-align:-.1em;animation:stream-cursor .8s step-end infinite}
+.section-terminal-prompt{color:#8899a6}
+.slbl{text-transform:none}
+.slbl>span:last-child{position:relative}
+@keyframes stream-cursor{0%,49%{opacity:1}50%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.terminal-stream-source{opacity:1!important}.terminal-stream-copy{display:none!important}}
+@media print{.terminal-stream-source{opacity:1!important}.terminal-stream-copy{display:none!important}}

@@ -13,6 +13,7 @@ Site estático sobre minha experiência em suporte, infraestrutura e operação 
 - `assets/shell.css` e `assets/shell.js`: apresentação animada da experiência.
 - `assets/interactive.css` e `assets/terminal.js`: terminal interativo e guia de comandos.
 - `assets/red.js`: introdução em terminal, breve e opcional.
+- `assets/stream.css` e `assets/stream.js`: comandos digitados e saída progressiva dos textos ao rolar a página, incluindo as respostas do terminal interativo.
 - `assets/app.js`: filtros dos projetos e cópia do e-mail.
 - `reconx/`, `geminirat/`, `nexus/`, `react-agent/` e `malware-lab/`: páginas dos projetos.
 
@@ -21,6 +22,8 @@ As respostas do terminal usam o conteúdo da página principal. Edite os projeto
 A apresentação profissional descreve atividades e competências, sem expor empresas, datas de emprego ou vínculo atual.
 
 O comando `ia`, também disponível como `cat ia-workflow.md`, apresenta o uso frequente de Claude, ChatGPT e Gemini, com os contextos de pesquisa, automação, desenvolvimento e revisão.
+
+As animações preservam o texto original no HTML e respeitam movimento reduzido. Pressionar `Esc` exibe todo o conteúdo; sair da aba ou redimensionar a janela preserva as animações das seções ainda não visitadas.
 
 ## Publicação e substituição
 

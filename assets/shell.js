@@ -15,6 +15,7 @@
 
   function complete() {
     generation++;
+    window.PortfolioStream?.finish(shell);
     clearTimeout(fallback);
     command.textContent = fullCommand;
     records.forEach(record => record.classList.add('is-shown'));
@@ -62,7 +63,8 @@
       for (const record of records) {
         if (run !== generation) return;
         record.classList.add('is-shown');
-        await wait(260);
+        if (window.PortfolioStream) await window.PortfolioStream.revealRecord(record, () => run === generation);
+        else await wait(260);
       }
       if (run === generation) complete();
     } catch { complete(); }
