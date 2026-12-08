@@ -7,14 +7,18 @@ Site estático sobre minha experiência em suporte, infraestrutura e operação 
 ## Organização
 
 - `index.html`: apresentação, experiência, projetos, repertório, formação e contato.
-- `assets/style.css`: identidade visual compartilhada pelas páginas.
+- `assets/original.css`: estilos recuperados do portfólio vermelho original.
+- `assets/red.css`: melhorias pontuais de leitura, responsividade e integração do terminal, preservando o original.
+- `assets/style.css`: estilos das páginas de projeto, na mesma paleta vermelha.
 - `assets/shell.css` e `assets/shell.js`: apresentação animada da experiência.
 - `assets/interactive.css` e `assets/terminal.js`: terminal interativo e guia de comandos.
-- `assets/ai.css`: seção de uso de IA no fluxo de trabalho.
+- `assets/red.js`: introdução em terminal, breve e opcional.
 - `assets/app.js`: filtros dos projetos e cópia do e-mail.
 - `reconx/`, `geminirat/`, `nexus/`, `react-agent/` e `malware-lab/`: páginas dos projetos.
 
 As respostas do terminal usam o conteúdo da página principal. Edite os projetos, experiências e formações no HTML; os comandos passam a refletir esses dados.
+
+A apresentação profissional descreve atividades e competências, sem expor empresas, datas de emprego ou vínculo atual.
 
 O comando `ia`, também disponível como `cat ia-workflow.md`, apresenta o uso frequente de Claude, ChatGPT e Gemini, com os contextos de pesquisa, automação, desenvolvimento e revisão.
 

@@ -62,7 +62,7 @@
     return result;
   }
   function experience() {
-    const result = output('Experiência profissional');
+    const result = output('Experiência e atividades');
     const list = node('ol', undefined, 'terminal-result-list');
     jobs.forEach(job => { const li = node('li'); li.append(node('p', job.date, 'terminal-result-meta'), node('h4', job.role), node('p', job.company), node('p', job.description)); list.append(li); });
     result.append(list); return result;
@@ -158,7 +158,7 @@
     if (command === 'neofetch' && !argument) {
       const result = output(); const fetch = node('div', undefined, 'terminal-fetch');
       fetch.append(node('pre', '┌────────┐\n│  >_    │\n│ whx4mi │\n└────────┘'));
-      const text = node('div'); text.append(node('h3', 'André Scherer'), node('p', 'Base: suporte & infraestrutura'), node('p', 'Atual: ' + jobs[0].company), node('p', 'IA: uso frequente na rotina'), node('p', 'Direção: segurança ofensiva'), node('p', 'Prática: estudos & projetos pessoais'), node('p', 'Local: Cascavel, PR'));
+      const text = node('div'); text.append(node('h3', 'André Scherer'), node('p', 'Base: suporte & infraestrutura'), node('p', 'IA: uso frequente na rotina'), node('p', 'Direção: segurança ofensiva'), node('p', 'Prática: estudos & projetos pessoais'), node('p', 'Local: Cascavel, PR'));
       fetch.append(text); result.append(fetch); return result;
     }
     return usage('Comando não encontrado. Digite help ou escolha uma opção na guia de comandos.');

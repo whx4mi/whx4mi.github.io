@@ -21,7 +21,7 @@
     shell.dataset.state = 'complete';
     shell.classList.add('has-output');
     output.setAttribute('aria-busy', 'false');
-    status.textContent = records.length + ' experiências carregadas';
+    status.textContent = records.length + ' áreas de atuação carregadas';
     toggle.textContent = 'Repetir animação';
     observer?.disconnect();
   }
